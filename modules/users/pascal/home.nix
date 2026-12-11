@@ -744,7 +744,7 @@
                 "PIA_API_KEY"
               ];
               settings = {
-                baseURL = "https://pia.procyde.online/v1";
+                baseURL = "https://ai.procyde.online/v1";
               };
               models = {
                 "PIA-1" = {
