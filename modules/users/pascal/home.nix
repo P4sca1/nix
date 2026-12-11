@@ -285,11 +285,13 @@
       programs.alacritty = {
         enable = true;
         package = pkgs.alacritty;
-        theme = "monokai_charcoal";
-        # theme = "papercolor_light";
+        theme = "tokyo_night";
         settings = {
           window = {
-            opacity = 1.0;
+            # Own translucency (niri blurs behind the terminal; the niri
+            # window rule keeps the terminal surface itself fully opaque so
+            # text stays sharp).
+            opacity = 0.85;
             decorations = "Full";
             decorations_theme_variant = "None";
             padding = {
@@ -382,6 +384,9 @@
                 plasma-integration
               ];
             };
+            # Tokyo Night Storm UI colors (no signed AMO theme exists; a
+            # self-built theme XPI would be rejected by release Firefox).
+            userChrome = ./firefox-tokyonight-user.css;
             bookmarks = {
               force = true;
               settings = [ ];
@@ -394,6 +399,13 @@
               "extensions.autoDisableScopes" = 0; # Automatically activate extensions.
               "sidebar.verticalTabs" = true;
               "intl.locale.requested" = "de,en-US";
+
+              # Tokyo Night Storm userChrome (chrome/userChrome.css) and dark
+              # content color scheme for websites.
+              "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+              "svg.context-properties.content.enabled" = true;
+              "browser.theme.content-theme" = 0;
+              "browser.theme.toolbar-theme" = 0;
 
               # AI
               "browser.ai.control.default" = "blocked";
@@ -480,7 +492,10 @@
         installBatSyntax = true;
         settings = {
           font-size = 18;
-          theme = "dark:Catppuccin Mocha,light:Catppuccin Latte";
+          font-family = "JetBrainsMono Nerd Font Mono";
+          theme = "TokyoNight Night";
+          # Own translucency; niri blurs behind the terminal.
+          background-opacity = 0.85;
         };
       };
 
@@ -545,12 +560,7 @@
           "!.gitignore"
         ];
         settings = {
-          theme = "papercolor-dark";
-          # theme = "papercolor-light";
-          # This is not supported by Helix in the current release, but is planned.
-          # See https://github.com/helix-editor/helix/pull/14356.
-          # theme.light = "papercolor-light";
-          # theme.dark = "papercolor-dark";
+          theme = "tokyonight_storm";
           editor.bufferline = "always";
         };
         languages = {
@@ -760,7 +770,34 @@
           # Do not allow to share conversations externally, as they may contain sensitive information
           share = "disabled";
         };
+
+        # OpenCode 2 reads theme/keybinds from cli.json.
+        cli = {
+          theme = {
+            name = "tokyonight-storm";
+            mode = "dark";
+          };
+        };
       };
+
+      # Custom Tokyo Night Storm theme with a transparent background, so the
+      # terminal's background-opacity and the compositor blur show through.
+      xdg.configFile."opencode/themes/tokyonight-storm.json".source =
+        ./opencode-tokyonight-storm.json;
+
+      # TeamSpeak (Flatpak): Tokyo Night Storm style, recolored from the
+      # installed DarkenTS theme (same layout, TN palette). Select it via
+      # Extras → Options → Design → Style.
+      #
+      # The Flatpak sandbox has no /nix/store mount (its only file access is
+      # persistent=.ts3client), so a home.file symlink would be dead inside
+      # the app — deploy a real copy instead.
+      home.activation.copyTs3TokyoNightStyle = config.lib.dag.entryAfter [ "linkGeneration" ] ''
+        stylesDir="$HOME/.var/app/com.teamspeak.TeamSpeak3/.ts3client/styles"
+        mkdir -p "$stylesDir"
+        rm -f "$stylesDir/tokyonight_storm.qss"
+        cp --dereference "${./ts3-tokyonight-storm.qss}" "$stylesDir/tokyonight_storm.qss"
+      '';
 
       programs.ssh = {
         enable = true;
@@ -943,6 +980,7 @@
             pkgs.vscode-extensions.ms-python.vscode-python-envs
             pkgs.vscode-extensions.bradlc.vscode-tailwindcss
             pkgs.vscode-extensions.oxc.oxc-vscode
+            pkgs.vscode-extensions.enkia.tokyo-night
           ];
           userSettings = {
             "[ansible]" = {
@@ -977,11 +1015,11 @@
               };
             };
 
-            # Appearance
+            # Appearance (Tokyo Night across editors, terminals and shell)
             "window.autoDetectColorScheme" = true;
-            "workbench.colorTheme" = "GitHub Light Default";
-            "workbench.preferredLightColorTheme" = "GitHub Light Default";
-            "workbench.preferredDarkColorTheme" = "GitHub Dark Default";
+            "workbench.colorTheme" = "Tokyo Night";
+            "workbench.preferredLightColorTheme" = "Tokyo Night Light";
+            "workbench.preferredDarkColorTheme" = "Tokyo Night";
             "workbench.iconTheme" = "material-icon-theme";
             "workbench.sideBar.location" = "right";
             "editor.fontFamily" = "JetbrainsMono Nerd Font";

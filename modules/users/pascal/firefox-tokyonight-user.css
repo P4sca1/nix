@@ -1,0 +1,120 @@
+/* Tokyo Night Storm for Firefox (Proton) — loaded via userChrome.css.
+   Enable with toolkit.legacyUserProfileCustomizations.stylesheets = true. */
+
+:root {
+  --tn-deep: #16161e;
+  --tn-bg: #1a1b26;
+  --tn-panel: #1f2335;
+  --tn-element: #24283b;
+  --tn-highlight: #292e42;
+  --tn-border: #414868;
+  --tn-fg: #c0caf5;
+  --tn-fg-dim: #a9b1d6;
+  --tn-muted: #565f89;
+  --tn-blue: #7aa2f7;
+}
+
+/* Window chrome: toolbar strip and navigator toolbox. */
+#main-window,
+#navigator-toolbox {
+  background-color: var(--tn-panel) !important;
+  color: var(--tn-fg) !important;
+}
+
+/* Tab strip sits on the darker base. */
+#TabsToolbar {
+  background-color: var(--tn-bg) !important;
+  background-image: none !important;
+}
+
+/* Tabs: inactive = flat panel color, active = raised element + blue line. */
+.tabbrowser-tab .tab-background:not([selected]) {
+  background-color: var(--tn-bg) !important;
+}
+.tabbrowser-tab .tab-background[selected] {
+  background-color: var(--tn-element) !important;
+}
+.tabbrowser-tab .tab-line {
+  background-color: var(--tn-blue) !important;
+  opacity: 1 !important;
+}
+.tabbrowser-tab .tab-label {
+  color: var(--tn-fg-dim) !important;
+}
+.tabbrowser-tab[selected] .tab-label {
+  color: var(--tn-fg) !important;
+}
+.tab-close-button,
+.tab-icon-sound {
+  color: var(--tn-muted) !important;
+}
+
+/* Navigation toolbar and URL bar. */
+#nav-bar {
+  background-color: var(--tn-panel) !important;
+  background-image: none !important;
+  border-color: var(--tn-border) !important;
+}
+#urlbar-background,
+#searchbar {
+  background-color: var(--tn-deep) !important;
+  border-color: var(--tn-border) !important;
+}
+#urlbar[focused="true"] > #urlbar-background {
+  border-color: var(--tn-blue) !important;
+}
+#urlbar,
+.searchbar-textbox {
+  color: var(--tn-fg) !important;
+}
+
+/* Toolbar buttons and icons. */
+toolbarbutton {
+  color: var(--tn-fg-dim) !important;
+}
+toolbarbutton:hover {
+  background-color: var(--tn-highlight) !important;
+}
+toolbarbutton[open="true"],
+toolbarbutton[checked="true"] {
+  background-color: var(--tn-element) !important;
+  color: var(--tn-blue) !important;
+}
+
+/* Bookmarks toolbar. */
+#PersonalToolbar {
+  background-color: var(--tn-panel) !important;
+  color: var(--tn-fg-dim) !important;
+}
+bookmark-item .toolbarbutton-text {
+  color: var(--tn-fg-dim) !important;
+}
+
+/* Vertical tabs sidebar (sidebar.verticalTabs = true). */
+#sidebar-main,
+#sidebar-box,
+.sidebar-panel {
+  background-color: var(--tn-panel) !important;
+  color: var(--tn-fg-dim) !important;
+}
+#sidebar-switcher-target,
+.sidebar-placesTree {
+  color: var(--tn-fg-dim) !important;
+}
+
+/* Popups and menus. */
+menupopup,
+panel {
+  --panel-background: var(--tn-element) !important;
+  --panel-color: var(--tn-fg) !important;
+  --panel-border-color: var(--tn-border) !important;
+}
+menuitem:hover,
+menu:hover {
+  background-color: var(--tn-highlight) !important;
+}
+
+/* Find bar and other toolbox separators. */
+toolbox {
+  border-color: var(--tn-border) !important;
+}

@@ -186,6 +186,7 @@
           "i2c" # https://www.ddcutil.com/i2c_permissions_using_group_i2c/
           "input"
           "video" # write /sys/class/drm/*-HDMI-A-1/status (display-mode)
+          "podman"
         ];
         shell = pkgs.zsh;
         home = "/home/pascal";

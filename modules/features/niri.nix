@@ -199,7 +199,7 @@
           displayMode
         ];
 
-      # https://docs.noctalia.dev/v4/getting-started/nixos/
+      # https://docs.noctalia.dev/noctalia/getting-started/nixos/
       security.polkit.enable = true;
 
       # Niri doesn't ship a polkit authentication agent; without one, apps like
@@ -244,24 +244,74 @@
 
           xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
 
-          window-rule = {
-            # Rounded corners for a modern look.
-            geometry-corner-radius = 20;
-            # Clips window contents to the rounded corner boundaries.
-            clip-to-geometry = true;
-          };
-
+          # https://docs.noctalia.dev/noctalia/compositor-settings/niri/
           window-rules = [
             {
-              # Steam games (app-id steam_app_<id>) open fullscreen.
+              # Base rule for all windows: rounded corners, dezent
+              # transparency and blur for the glass look. Later rules
+              # override individual properties.
+              geometry-corner-radius = 20;
+              # Clips window contents to the rounded corner boundaries.
+              clip-to-geometry = true;
+              opacity = 0.95;
+              # Draw the focus ring around the window instead of as a solid
+              # background rectangle behind it (the ring shows through
+              # semitransparent windows and covers the blur with a milky
+              # tint).
+              draw-border-with-background = false;
+              # blur only (xray defaults to true): the non-xray mode is
+              # experimental and broken on NVIDIA (niri issue #4083 — blur
+              # invisible), xray blurs the pre-rendered wallpaper instead.
+              background-effect = {
+                blur = true;
+              };
+            }
+            {
+              # Terminals draw their own translucent background, so they stay
+              # fully opaque here (text remains sharp) while the compositor
+              # blur shows through their background-opacity.
               matches = [
-                {
-                  app-id = _: {
-                    custom = ''r#"^steam_app_[0-9]+$"#'';
-                  };
-                }
+                { app-id = "^([Aa]lacritty)$"; }
+                { app-id = "^([Gg]hostty)$"; }
+              ];
+              opacity = 1.0;
+            }
+            {
+              # Games (app-id steam_app_<id>) run fully opaque and without
+              # blur: no color shift, no compositor overhead.
+              matches = [
+                { app-id = "^steam_app_[0-9]+$"; }
+                { app-id = "^gamescope$"; }
               ];
               open-fullscreen = true;
+              opacity = 1.0;
+              background-effect = {
+                blur = false;
+              };
+            }
+            {
+              # Floating Noctalia settings window.
+              matches = [ { app-id = "dev.noctalia.Noctalia"; } ];
+              open-floating = true;
+              default-column-width = { fixed = 1080; };
+              default-window-height = { fixed = 920; };
+            }
+          ];
+
+          layer-rules = [
+            {
+              # Blur Noctalia's window switcher.
+              matches = [ { namespace = "noctalia-window-switcher"; } ];
+              background-effect = {
+                blur = true;
+              };
+            }
+            {
+              # Stationary wallpaper on the backdrop behind all workspaces;
+              # together with the transparent layout background it shows
+              # through the overview and behind translucent windows.
+              matches = [ { namespace = "^noctalia-wallpaper"; } ];
+              place-within-backdrop = true;
             }
           ];
 
@@ -294,16 +344,34 @@
 
           layout = {
             gaps = 5;
+            # Transparent workspace background: the stationary noctalia
+            # wallpaper on the backdrop shows through.
+            background-color = "transparent";
             focus-ring = {
               width = 2;
               active-color = "#7daea3";
             };
           };
 
+          # Global blur fine-tuning (dezent; defaults: passes 3, noise 0.02).
+          blur = {
+            passes = 2;
+            noise = 0.03;
+          };
+
+          # Noctalia's generated niri theming (focus ring / border colors
+          # etc.), rewritten by the noctalia niri template on palette changes.
+          # Optional include, so niri also starts when the file is missing.
+          extraConfig = ''
+            include optional=true "~/.config/niri/noctalia.kdl"
+          '';
+
           outputs = {
             "DP-1" = {
               focus-at-startup = { };
-              mode = "3840x1600@75";
+              # niri 26.04 matches refresh rates exactly; "@75" did not match
+              # the monitor's 74.997 Hz and fell back to 60 Hz.
+              mode = "3840x1600@74.997";
             };
             "HDMI-A-1" = {
               off = { };
@@ -314,9 +382,10 @@
           binds = {
             # Misc
             "Mod+Return".spawn-sh = lib.getExe pkgs.alacritty;
-            "Mod+Space".spawn-sh = "${lib.getExe self'.packages.noctalia} ipc call launcher toggle";
-            "Control+Mod+Q".spawn-sh = "${lib.getExe self'.packages.noctalia} ipc call lockScreen lock";
-            "Mod+Comma".spawn-sh = "${lib.getExe self'.packages.noctalia} ipc call settings toggle";
+            # Noctalia v5 IPC (the old `ipc call` syntax is gone in v5).
+            "Mod+Space".spawn-sh = "${lib.getExe self'.packages.noctalia} msg panel-toggle launcher";
+            "Control+Mod+Q".spawn-sh = "${lib.getExe self'.packages.noctalia} msg session lock";
+            "Mod+Comma".spawn-sh = "${lib.getExe self'.packages.noctalia} msg settings-toggle";
             "Mod+Q".close-window = { };
             "Mod+Shift+Slash".show-hotkey-overlay = { };
             # 1Password Quick Access, matching macOS Option+Cmd+Backslash.
@@ -385,9 +454,9 @@
             "Ctrl+Up".toggle-overview = { };
 
             # Audio & Brightness
-            "XF86AudioRaiseVolume".spawn-sh = "${lib.getExe self'.packages.noctalia} ipc call volume increase";
-            "XF86AudioLowerVolume".spawn-sh = "${lib.getExe self'.packages.noctalia} ipc call volume decrease";
-            "XF86AudioMute".spawn-sh = "${lib.getExe self'.packages.noctalia} ipc call volume muteOutput";
+            "XF86AudioRaiseVolume".spawn-sh = "${lib.getExe self'.packages.noctalia} msg volume-up";
+            "XF86AudioLowerVolume".spawn-sh = "${lib.getExe self'.packages.noctalia} msg volume-down";
+            "XF86AudioMute".spawn-sh = "${lib.getExe self'.packages.noctalia} msg volume-mute";
             "XF86MonBrightnessUp".spawn-sh = "${lib.getExe pkgs.ddcutil} setvcp 10 + 5";
             "XF86MonBrightnessDown".spawn-sh = "${lib.getExe pkgs.ddcutil} setvcp 10 - 5";
           };
