@@ -36,7 +36,10 @@
 
           nix.settings = {
             # Necessary for using flakes on this system.
-            experimental-features = "nix-command flakes";
+            experimental-features = [
+              "nix-command"
+              "flakes"
+            ];
             trusted-users = [ "pascal" ];
             substituters = [
               "https://cache.nixos.org/"
@@ -83,6 +86,9 @@
           # The platform the configuration will be used on.
           nixpkgs.hostPlatform = hostPlatform;
           nixpkgs.config.allowUnfreePredicate = allowUnfreePredicate;
+          nixpkgs.config.permittedInsecurePackages = [
+            "minio-client-2025-08-13T08-35-41Z" # unmaintained upstream, scheduled for removal in 27.05
+          ];
 
           # Homebrew for packages that are not available via nix
           homebrew = {

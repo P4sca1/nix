@@ -14,10 +14,10 @@
     };
 
     nixpkgs = {
-      url = "github:NixOS/nixpkgs/nixos-26.05";
+      url = "github:NixOS/nixpkgs/nixos-26.11";
     };
     nixpkgs-darwin = {
-      url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+      url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     };
     nixpkgs-unstable = {
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -28,7 +28,7 @@
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     nix-rosetta-builder = {
@@ -53,7 +53,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -74,6 +74,16 @@
 
     herdr = {
       url = "github:ogulcancelik/herdr";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # herdr's rust-overlay dependency currently emits `stdenv.isLinux` /
+      # `stdenv.isDarwin` deprecation warnings on eval; track master until
+      # herdr's lock picks up the fix upstream.
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
+
+    # Pinned for the herdr override above.
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

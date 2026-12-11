@@ -92,7 +92,7 @@
       hardware.steam-hardware.enable = true;
       hardware.keyboard.uhk.enable = true;
       hardware.logitech.wireless.enable = true;
-      hardware.logitech.wireless.enableGraphical = true;
+      programs.solaar.enable = true;
       hardware.i2c.enable = true;
     };
 }

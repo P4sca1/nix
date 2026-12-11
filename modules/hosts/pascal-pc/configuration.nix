@@ -40,10 +40,12 @@
           "uhk-udev-rules"
         ];
 
-      pkgsUnstable = import inputs.nixpkgs-unstable {
-        system = pkgs.stdenv.hostPlatform.system;
-        config.allowUnfreePredicate = allowUnfreePredicate;
-      };
+      # Kept around in case we need unstable packages again, e.g. for a newer
+      # kernel or driver than the stable branch ships.
+      # pkgsUnstable = import inputs.nixpkgs-unstable {
+      #   system = pkgs.stdenv.hostPlatform.system;
+      #   config.allowUnfreePredicate = allowUnfreePredicate;
+      # };
     in
     {
       # Bootloader.
@@ -54,10 +56,7 @@
       # boot.loader.systemd-boot.windows.
       boot.loader.systemd-boot.edk2-uefi-shell.enable = true;
 
-      # LTS kernel (6.18) instead of linuxPackages_latest (7.3): testing whether
-      # the GPU HDMI audio "stream 4 dma error" (snd_hda_intel 0000:2b:00.1),
-      # seen only on 7.3.x during TV sessions, is a kernel regression.
-      boot.kernelPackages = pkgsUnstable.linuxPackages;
+      boot.kernelPackages = pkgs.linuxPackages;
 
       # Jonsbo riser cable: recurring Xid 79 ("GPU has fallen off the bus")
       # freezes on Linux, across a variety of nvidia driver/kernel combos,
@@ -150,7 +149,6 @@
         alsa.enable = true;
         alsa.support32Bit = true;
         pulse.enable = true;
-        jack.enable = true;
       };
 
       fonts.fontconfig.defaultFonts = {
@@ -166,7 +164,10 @@
       ];
 
       # Necessary for using flakes on this system.
-      nix.settings.experimental-features = "nix-command flakes";
+      nix.settings.experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       nix.settings.trusted-users = [ "pascal" ];
       nix.gc.automatic = true;
       nix.gc.options = "--delete-older-than 30d";
@@ -242,8 +243,7 @@
         ];
       };
 
-      # nixos-26.05 ships netbird 0.71.4, but we need a more recent version for the kubernetes integration
-      services.netbird.package = pkgsUnstable.netbird;
+      services.netbird.package = pkgs.netbird;
       services.netbird.clients.personal = {
         port = 51821;
         ui.enable = false;
@@ -301,6 +301,7 @@
 
       nixpkgs.config.permittedInsecurePackages = [
         "qtwebengine-5.15.19" # used by TeamSpeak 3 client
+        "minio-client-2025-08-13T08-35-41Z" # unmaintained upstream, scheduled for removal in 27.05
       ];
 
       # List packages installed in system profile. To search, run:
@@ -309,10 +310,11 @@
         ddcutil
         ddcui
         dig
-        jetbrains.goland
+        goland
         lutris
         mangohud
         pciutils
+        pipewire.jack # `pw-jack` wrapper: run JACK apps through PipeWire (replaces `services.pipewire.jack.enable`)
         pulseaudio # Steam requires pactl
         tableplus
         uhk-agent

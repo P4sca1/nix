@@ -7,12 +7,12 @@
   flake.homeModules.pascal =
     { pkgs, config, ... }:
     let
-      pkgsUnstable = import inputs.nixpkgs-unstable {
-        system = pkgs.stdenv.hostPlatform.system;
-        config = pkgs.config;
-      };
-      isDarwin = pkgs.stdenv.isDarwin;
-      isLinux = pkgs.stdenv.isLinux;
+      # pkgsUnstable = import inputs.nixpkgs-unstable {
+      #   system = pkgs.stdenv.hostPlatform.system;
+      #   config = pkgs.config;
+      # };
+      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
       # Common dependencies for editors, such as language servers or formatters.
       editorDeps = pkgs.buildEnv {
@@ -102,7 +102,7 @@
               slack
             ]
           );
-          darwinArmPackages = lib.optionals (pkgs.stdenv.system == "aarch64-darwin") (
+          darwinArmPackages = lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") (
             # with pkgs;
             [
             ]
@@ -733,7 +733,7 @@
       programs.opencode = {
         enable = true;
         enableMcpIntegration = true;
-        package = pkgsUnstable.opencode;
+        package = pkgs.opencode;
         settings = {
           # Add the procyde provider.
           providers = {
@@ -853,11 +853,9 @@
       programs.starship = {
         enable = true;
         package = pkgs.starship;
-        # Only available in newer versions of home-manager
-        # TODO: Enable once switched to nix and home-manager 26.05.
-        # presets = [
-        #   "nerd-font-symbols"
-        # ];
+        presets = [
+          "nerd-font-symbols"
+        ];
         settings = {
           kubernetes = {
             disabled = true;

@@ -6,7 +6,7 @@
   perSystem =
     { pkgs, ... }:
     {
-      packages.noctalia = inputs.wrapper-modules.wrappers.noctalia-shell.wrap {
+      packages.noctalia = inputs.wrapper-modules.wrappers.noctalia.wrap {
         inherit pkgs;
         settings = (builtins.fromJSON (builtins.readFile ./noctalia.json));
       };

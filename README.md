@@ -14,7 +14,7 @@ git clone git@github.com:P4sca1/nix.git
 sudo nixos-rebuild switch --flake /path/to/P4sca1/nix#pascal-pc
 
 # MacOS
-sudo nix run nix-darwin --extra-experimental-features "nix-command flakes" -- switch --flake /path/to/P4sca1/nix#pascal-mbp
+sudo nix run nix-darwin --extra-experimental-features "nix-command flakes" -- switch --flake /path/to/P4sca1/nix#pascal-mbp-procyde
 ```
 
 ## Useful commands
@@ -27,5 +27,5 @@ nix flake update
 sudo darwin-rebuild switch --flake /path/to/P4sca1/nix#pascal-pc
 
 # MacOS: Rebuild and switch to new configuration
-sudo darwin-rebuild switch --flake /path/to/P4sca1/nix#pascal-mbp
+sudo darwin-rebuild switch --flake /path/to/P4sca1/nix#pascal-mbp-procyde
 ```
