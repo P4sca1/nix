@@ -27,7 +27,7 @@ order = [ "widgets" ]
     auto_hide = false
     auto_hide_delay_ms = 0
     auto_hide_reserve_space = false
-    background_opacity = 0.9
+    background_opacity = 0.90000000000000002
     border = "outline_variant"
     border_width = 0.0
     capsule = false
@@ -37,24 +37,12 @@ order = [ "widgets" ]
     capsule_opacity = 1.0
     capsule_padding = 6.0
     capsule_thickness = 0.75999999046325684
-    center = []
+    center = [ "media", "audio_visualizer", "spacer_2", "network_rx", "network_tx" ]
     compositor_blur = true
     concave_edge_corners = false
     contact_shadow = false
     enabled = true
-    end = [
-        "media",
-        "tray",
-        "notifications",
-        "clipboard",
-        "network",
-        "bluetooth",
-        "volume",
-        "brightness",
-        "battery",
-        "control-center",
-        "session"
-    ]
+    end = [ "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "clock" ]
     font_scale = 1.0
     font_weight = 500
     hover_highlight = true
@@ -76,7 +64,7 @@ order = [ "widgets" ]
     show_on_workspace_switch = true
     show_tooltip = true
     smart_auto_hide = false
-    start = [ "launcher", "wallpaper", "workspaces" ]
+    start = [ "session", "launcher", "wallpaper", "workspaces", "brightness" ]
     thickness = 34
     widget_spacing = 6
 
@@ -426,13 +414,11 @@ enabled = []
     [[plugins.source]]
     enabled = true
     kind = "git"
-    location = "https://github.com/noctalia-dev/official-plugins"
     name = "official"
 
     [[plugins.source]]
     enabled = true
     kind = "git"
-    location = "https://github.com/noctalia-dev/community-plugins"
     name = "community"
 
 [shell]
@@ -798,6 +784,10 @@ type = "sysmon"
 
 [widget.spacer]
 interactive = false
+type = "spacer"
+
+[widget.spacer_2]
+length = 25
 type = "spacer"
 
 [widget.temp]
