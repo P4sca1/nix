@@ -552,6 +552,52 @@
         ];
       };
 
+      # Writes the global go env file (`go env -w`), which also applies inside devenv shells.
+      programs.go = {
+        enable = true;
+        package = null; # go itself comes from editorDeps and the devenv shells
+        env = {
+          # devenv sets GOPATH to .devenv/state/go, giving every project and worktree its own
+          # module cache. Share a single cache instead; GOPATH/bin stays per project.
+          GOMODCACHE = "${config.home.homeDirectory}/go/pkg/mod";
+          # Keep module cache files writable so `rm -rf` on a project works.
+          GOFLAGS = "-modcacherw";
+        };
+      };
+
+      # Daily cleanup of developer caches that grow quickly with many parallel worktrees.
+      # The Go build cache keys on the source path, so every worktree adds a full copy of its
+      # packages; Go only trims entries unused for 5 days. Everything here is re-downloaded or
+      # rebuilt on demand. Logs: ~/Library/Logs/dev-cache-cleanup.log
+      launchd.agents.dev-cache-cleanup = lib.mkIf isDarwin {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "${pkgs.writeShellScript "dev-cache-cleanup" ''
+              set -u
+              echo "== $(${pkgs.coreutils}/bin/date '+%F %T')"
+              ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
+              ${pkgs.go}/bin/go clean -cache || true
+              ${pkgs.pnpm}/bin/pnpm store prune || true
+              ${pkgs.nodejs}/bin/npm cache clean --force || true
+              ${pkgs.coreutils}/bin/rm -rf "$HOME/Library/Caches/golangci-lint"
+              ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
+            ''}"
+          ];
+          # Every day at 12:00; launchd runs a missed run after the Mac wakes up.
+          StartCalendarInterval = [
+            {
+              Hour = 12;
+              Minute = 0;
+            }
+          ];
+          ProcessType = "Background";
+          LowPriorityIO = true;
+          StandardOutPath = "${config.home.homeDirectory}/Library/Logs/dev-cache-cleanup.log";
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/dev-cache-cleanup.log";
+        };
+      };
+
       programs.helix = {
         enable = true;
         package = pkgs.helix;
@@ -832,35 +878,8 @@
             };
             "z-dev" = {
               User = "ubuntu";
-              Hostname = "168.119.73.177";
+              Hostname = "168.119.75.106";
               Port = 2221;
-              LocalForward = [
-                {
-                  bind.port = 30080;
-                  host.address = "localhost";
-                  host.port = 30080;
-                }
-                {
-                  bind.port = 32080;
-                  host.address = "localhost";
-                  host.port = 32080;
-                }
-                {
-                  bind.port = 32443;
-                  host.address = "localhost";
-                  host.port = 32443;
-                }
-                {
-                  bind.port = 4711;
-                  host.address = "localhost";
-                  host.port = 4711;
-                }
-              ];
-            };
-            "z-dev-pandora" = {
-              User = "pascal";
-              Hostname = "10.5.199.193";
-              Port = 22;
               LocalForward = [
                 {
                   bind.port = 30080;
