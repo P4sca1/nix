@@ -43,6 +43,18 @@
           ansible-lint
         ];
       };
+
+      # Clears developer caches. Runs daily via launchd and on demand as `dev-cache-cleanup`.
+      devCacheCleanup = pkgs.writeShellScriptBin "dev-cache-cleanup" ''
+        set -u
+        echo "== $(${pkgs.coreutils}/bin/date '+%F %T')"
+        ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
+        ${pkgs.go}/bin/go clean -cache || true
+        ${pkgs.pnpm}/bin/pnpm store prune || true
+        ${pkgs.nodejs}/bin/npm cache clean --force || true
+        ${pkgs.coreutils}/bin/rm -rf "$HOME/Library/Caches/golangci-lint"
+        ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
+      '';
     in
     {
       home.packages =
@@ -100,6 +112,9 @@
             [
               # GUI apps
               slack
+
+              # Maintenance
+              devCacheCleanup
             ]
           );
           darwinArmPackages = lib.optionals (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") (
@@ -573,16 +588,7 @@
         enable = true;
         config = {
           ProgramArguments = [
-            "${pkgs.writeShellScript "dev-cache-cleanup" ''
-              set -u
-              echo "== $(${pkgs.coreutils}/bin/date '+%F %T')"
-              ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
-              ${pkgs.go}/bin/go clean -cache || true
-              ${pkgs.pnpm}/bin/pnpm store prune || true
-              ${pkgs.nodejs}/bin/npm cache clean --force || true
-              ${pkgs.coreutils}/bin/rm -rf "$HOME/Library/Caches/golangci-lint"
-              ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
-            ''}"
+            "${devCacheCleanup}/bin/dev-cache-cleanup"
           ];
           # Every day at 12:00; launchd runs a missed run after the Mac wakes up.
           StartCalendarInterval = [
