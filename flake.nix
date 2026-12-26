@@ -72,21 +72,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    herdr = {
-      url = "github:ogulcancelik/herdr";
-      inputs.nixpkgs.follows = "nixpkgs";
-      # herdr's rust-overlay dependency currently emits `stdenv.isLinux` /
-      # `stdenv.isDarwin` deprecation warnings on eval; track master until
-      # herdr's lock picks up the fix upstream.
-      inputs.rust-overlay.follows = "rust-overlay";
-    };
-
-    # Pinned for the herdr override above.
-    rust-overlay = {
-      url = "github:oxalica/rust-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Official Claude Desktop Linux build, repackaged from Anthropic's apt repo
     # (Anthropic only ships .deb officially; this flake auto-tracks new versions).
     claude-desktop = {

@@ -96,6 +96,7 @@
             onActivation.cleanup = "zap";
             brews = [
               "holmesgpt"
+              "opencode" # prebuilt; nixpkgs would compile it locally
             ];
             casks = [
               "deskpad"

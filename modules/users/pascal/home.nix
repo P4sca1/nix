@@ -53,6 +53,15 @@
         ${pkgs.pnpm}/bin/pnpm store prune || true
         ${pkgs.nodejs}/bin/npm cache clean --force || true
         ${pkgs.coreutils}/bin/rm -rf "$HOME/Library/Caches/golangci-lint"
+        # launchd jobs do not see the shell's Docker context, so point at OrbStack directly.
+        export DOCKER_HOST="unix://$HOME/.orbstack/run/docker.sock"
+        if ${pkgs.coreutils}/bin/timeout 20 ${pkgs.docker-client}/bin/docker info >/dev/null 2>&1; then
+          ${pkgs.docker-client}/bin/docker builder prune -af | ${pkgs.coreutils}/bin/tail -1 || true
+          # Keep recently built images; volumes are never touched, they may hold databases.
+          ${pkgs.docker-client}/bin/docker image prune -af --filter "until=48h" | ${pkgs.coreutils}/bin/tail -1 || true
+        else
+          echo "Docker is not running, skipping"
+        fi
         ${pkgs.coreutils}/bin/df -h /System/Volumes/Data | ${pkgs.coreutils}/bin/tail -1
       '';
     in
@@ -99,7 +108,7 @@
             nodejs
             just
             yazi
-            inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.herdr
+            herdr
           ];
           linuxPackages = lib.optionals isLinux (
             with pkgs;
@@ -795,7 +804,8 @@
       programs.opencode = {
         enable = true;
         enableMcpIntegration = true;
-        package = pkgs.opencode;
+        # nixpkgs often has no prebuilt opencode for macOS, so Homebrew installs it there.
+        package = if isDarwin then null else pkgs.opencode;
         settings = {
           # Add the procyde provider.
           providers = {
@@ -829,8 +839,20 @@
             name = "tokyonight-storm";
             mode = "dark";
           };
+        }
+        // lib.optionalAttrs isDarwin {
+          diffs.wrap = "word";
+          session = {
+            sidebar = "auto";
+            scrollbar = false;
+            thinking = "show";
+          };
+          animations = true;
         };
       };
+
+      # opencode recreates cli.json on its own, which would block the activation.
+      xdg.configFile."opencode/cli.json".force = true;
 
       # Custom Tokyo Night Storm theme with a transparent background, so the
       # terminal's background-opacity and the compositor blur show through.
@@ -1070,5 +1092,9 @@
 
       programs.zsh.enable = true;
       programs.zsh.dotDir = "${config.xdg.configHome}/zsh";
+      # OrbStack adds this line to .zprofile itself, but the file is managed here.
+      programs.zsh.profileExtra = lib.mkIf isDarwin ''
+        source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+      '';
     };
 }
