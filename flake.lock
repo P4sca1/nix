@@ -17,26 +17,6 @@
         "type": "github"
       }
     },
-    "claude-desktop": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795301162,
-        "narHash": "sha256-3QhKSuq62OSAuwJ/ckC/S59ywmiv0o2iCDl6QQQZRj0=",
-        "owner": "tomsch",
-        "repo": "claude-desktop-nix",
-        "rev": "2e031393f6a82727e3f78ecdf6cbf576bff32c56",
-        "type": "github"
-      },
-      "original": {
-        "owner": "tomsch",
-        "repo": "claude-desktop-nix",
-        "type": "github"
-      }
-    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -321,7 +301,6 @@
     },
     "root": {
       "inputs": {
-        "claude-desktop": "claude-desktop",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
@@ -348,11 +327,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798218639,
-        "narHash": "sha256-/SukS/FlNPamDFEfibKoGSXKPAwumit4pWLOOOa60LM=",
+        "lastModified": 1797329227,
+        "narHash": "sha256-FEPYxrgbBBbgQ5+vJBYYaAYQYSJ6qkVro1/QbDr9LSY=",
         "owner": "wimpysworld",
         "repo": "sidra",
-        "rev": "edc39bdc3104af8d5ca19dae2dc9e6569de10191",
+        "rev": "6dca7c5ed711754f7aac2dd8d3dfe84021eb61e6",
         "type": "github"
       },
       "original": {

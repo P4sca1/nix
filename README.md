@@ -23,6 +23,9 @@ sudo nix run nix-darwin --extra-experimental-features "nix-command flakes" -- sw
 # Update flake lock file
 nix flake update
 
+# NixOS: Update Claude Desktop (its in-app updater is disabled on Linux), then rebuild
+./pkgs/claude-desktop/update.sh
+
 # NixOS: Rebuild and switch to new configuration
 sudo darwin-rebuild switch --flake /path/to/P4sca1/nix#pascal-pc
 

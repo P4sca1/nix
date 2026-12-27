@@ -27,6 +27,7 @@
         builtins.elem (pkgs.lib.getName pkg) [
           "1password"
           "1password-cli"
+          "claude-desktop"
           "goland"
           "github-copilot-cli"
           "nvidia-kernel-modules"
@@ -322,33 +323,9 @@
         docker-compose # compose provider for podman (`podman compose`)
         vulkan-tools
         inputs.sidra.packages.${pkgs.stdenv.system}.sidra
-        # Electron only picks the libsecret backend for desktops it knows
-        # (GNOME, KDE, ...). Under niri it falls back to "basic_text", which
-        # Claude treats as "safeStorage not available" and keeps the login
-        # token in memory only -> re-login after every reboot. Force libsecret,
-        # and put libsecret on the library path: Electron dlopen()s it and the
-        # package's RPATH doesn't include it.
-        (
-          let
-            claude = inputs.claude-desktop.packages.${pkgs.stdenv.system}.default;
-          in
-          pkgs.symlinkJoin {
-            name = "claude-desktop-libsecret";
-            paths = [ claude ];
-            nativeBuildInputs = [ pkgs.makeWrapper ];
-            postBuild = ''
-              wrapProgram $out/bin/claude-desktop \
-                --add-flags "--password-store=gnome-libsecret" \
-                --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [ pkgs.libsecret ]}
-              # .desktop files reference the unwrapped binary by store path.
-              for f in $out/share/applications/*.desktop; do
-                target=$(readlink -f "$f")
-                rm "$f"
-                sed "s|${claude}/bin/claude-desktop|$out/bin/claude-desktop|g" "$target" > "$f"
-              done
-            '';
-          }
-        )
+        # Own package (pkgs/claude-desktop). The in-app updater is disabled on
+        # Linux, so update with `pkgs/claude-desktop/update.sh` and rebuild.
+        (pkgs.callPackage ../../../pkgs/claude-desktop { })
       ];
 
       environment.sessionVariables = {
