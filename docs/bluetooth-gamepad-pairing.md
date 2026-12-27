@@ -81,6 +81,55 @@ breaking the loop for future pairings. Minor security tradeoff: classic HID
 devices may connect without being bonded (relevant mostly in hostile RF
 environments; the DS4 itself does not support stricter modes well).
 
+## Xbox Wireless Controller: connect/disconnect loop after booting Windows
+
+Different bug, same area. Symptom: the controller (BLE, `VID 045E PID 0B22`)
+is `Paired/Bonded/Trusted` but reconnects every ~3 s and never shows up as an
+input device. bluetoothd floods the journal with
+
+```
+profiles/input/hog-lib.c:info_read_cb() HID Information read failed: Request attribute has encountered an unlikely error
+```
+
+and the D-Bus `Disconnected` signal carries `org.bluez.Reason.Authentication`
+(`dbus-monitor --system "type='signal',sender='org.bluez'"`).
+
+Cause: Windows and Linux share the same adapter MAC (TP-Link UB500), and the
+controller keeps exactly one key per host address. Pairing it in Windows
+replaces the key it shared with Linux, so the Linux bond is stale. Re-pairing
+in Linux just moves the problem to Windows.
+
+Fix: copy the Windows key into the BlueZ bond so both OSes hold the same one:
+
+```
+sudo scripts/sync-bt-keys-from-windows.sh 14:CB:65:92:EE:9E
+```
+
+It reads the LTK from the Windows registry hive on `/windows`
+(`BTHPORT\Parameters\Keys\<adapter>\<device>`), rewrites `[LongTermKey]` in
+`/var/lib/bluetooth/<adapter>/<device>/info` (with a backup) and restarts
+bluetooth. Only needed again if the controller is re-paired in Windows.
+
+The sync only helps while the controller still holds the Windows key. If it
+was paired anywhere else in between, the loop continues. (This happened via
+the broken onboard Intel adapter — GUIs pair on whichever adapter is the
+default. It is now disabled by a udev rule in
+`modules/hosts/pascal-pc/hardware.nix`.)
+Then re-pair explicitly on the TP-Link adapter, with the controller in
+pairing mode (hold the pair button until the logo blinks fast):
+
+```
+bluetoothctl
+> select 58:D8:12:40:68:62
+> remove 14:CB:65:92:EE:9E
+> scan on
+> pair 14:CB:65:92:EE:9E
+> trust 14:CB:65:92:EE:9E
+```
+
+After that Windows holds the stale key: re-pair there, then run the sync
+script in Linux.
+
 ## Pairing new controllers in the future
 
 Always pair in this order to *avoid* the bug:

@@ -82,6 +82,13 @@
       hardware.enableRedistributableFirmware = true; # required for Intel Wifi drivers
       hardware.uinput.enable = true;
       hardware.bluetooth.enable = true;
+      # The onboard Intel AX200 Bluetooth (USB 8087:0029) is broken (firmware
+      # download errors, dropped connections). Deauthorize it so only the
+      # TP-Link UB500 dongle is used; with both active, devices end up paired
+      # on the wrong adapter. The AX200's Wi-Fi is PCI and is not affected.
+      services.udev.extraRules = ''
+        SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="0029", ATTR{authorized}="0"
+      '';
       # Workaround for the DualShock 4 / classic-HID bonding bug (see
       # docs/bluetooth-gamepad-pairing.md and bluez issue #642): BlueZ
       # otherwise rejects HID connections from not-yet-bonded devices
